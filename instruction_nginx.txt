@@ -1,0 +1,1383 @@
+Parfait. On va faire ça proprement et pédagogiquement, sans brûler les étapes 👍
+Je te propose d’abord un plan clair, puis ensuite on avancera étape par étape, en expliquant le pourquoi de chaque action.
+
+🎯 Objectif final (ce que tu vas obtenir)
+
+Une petite infrastructure Docker basée sur Docker Compose
+
+Des images Docker construites par toi-même (Dockerfile pour chaque service)
+
+Des conteneurs séparés, un par service
+
+Un réseau Docker dédié pour relier les conteneurs
+
+Un serveur NGINX sécurisé en TLS 1.2 / 1.3
+
+Une page accessible depuis ton navigateur affichant :
+👉 c est gagné
+
+🧱 Architecture cible (vue d’ensemble)
+
+Nous aurons au minimum :
+
+Un service NGINX
+
+Sert une page web simple
+
+Chiffrement TLS (HTTPS)
+
+Image construite via Dockerfile
+
+Connecté au réseau Docker
+
+Un réseau Docker personnalisé
+
+Défini dans docker-compose.yml
+
+Permet la communication propre entre conteneurs
+
+(Même si un seul service applicatif est nécessaire pour l’affichage, le réseau est obligatoire selon ta consigne.)
+
+📁 Organisation des fichiers (important)
+
+Nous allons structurer le projet pour qu’il soit lisible et professionnel :
+
+project/
+├── docker-compose.yml
+└── nginx/
+    ├── Dockerfile
+    ├── nginx.conf
+    ├── certs/
+    │   ├── server.crt
+    │   └── server.key
+    └── html/
+        └── index.html
+
+
+👉 Chaque dossier a un rôle précis que nous expliquerons quand on y arrivera.
+
+🪜 Plan étape par étape
+Étape 1 — Comprendre Docker Compose
+
+À quoi sert Docker Compose
+
+Différence image / conteneur / service
+
+Pourquoi un réseau Docker
+
+Étape 2 — Création de la structure du projet
+
+Création des dossiers
+
+Pourquoi cette organisation
+
+Étape 3 — Création de la page HTML
+
+Fichier index.html
+
+Test local simple
+
+Étape 4 — Configuration NGINX
+
+Fichier nginx.conf
+
+Activation HTTPS
+
+Forcer TLS 1.2 / 1.3 uniquement
+
+Étape 5 — Génération d’un certificat TLS
+
+Certificat auto-signé
+
+Comprendre clé privée / certificat
+
+Étape 6 — Écriture du Dockerfile NGINX
+
+Image officielle NGINX
+
+Copie des fichiers
+
+Exposition du port 443
+
+Étape 7 — Création du docker-compose.yml
+
+Définition du service
+
+Build de l’image
+
+Définition du réseau
+
+Mapping des ports
+
+Étape 8 — Lancement et vérification
+
+docker compose build
+
+docker compose up
+
+Accès via navigateur
+
+Vérification HTTPS et TLS
+
+Étape 9 — Comprendre ce que tu as fait
+
+Récapitulatif
+
+Points importants pour un projet réel
+
+Erreurs fréquentes à éviter
+
+🧠 Méthode de travail
+
+Je t’explique avant de te faire écrire
+
+Tu comprends chaque fichier
+
+Rien n’est “magique”
+
+On avance une étape à la fois
+
+Tu peux poser des questions à n’importe quel moment
+
+👉 Prochaine étape si tu es prêt :
+Nous commençons par l’étape 1 : comprendre Docker Compose et l’architecture.
+
+Dis-moi quand tu veux continuer.
+
+go etape 1
+
+Parfait. On démarre 💪
+Je vais être clair, structuré, et concret.
+
+🧩 ÉTAPE 1 — COMPRENDRE DOCKER COMPOSE ET L’ARCHITECTURE
+
+Avant d’écrire la moindre ligne, il faut comprendre ce que tu construis.
+Sinon Docker devient vite du copier-coller sans maîtrise.
+
+1️⃣ Image Docker vs Conteneur Docker
+🔹 Image Docker
+
+C’est un modèle
+
+Comparable à une image ISO ou une recette
+
+Elle contient :
+
+un système minimal
+
+un logiciel (NGINX ici)
+
+une configuration
+
+👉 Une image ne s’exécute pas
+
+🔹 Conteneur Docker
+
+C’est une instance en cours d’exécution d’une image
+
+Comparable à un processus
+
+Tu peux avoir plusieurs conteneurs à partir d’une même image
+
+👉 Un conteneur = une image lancée
+
+📌 Dans ton projet
+
+Tu vas construire toi-même l’image NGINX
+
+Docker Compose va lancer un conteneur à partir de cette image
+
+2️⃣ Qu’est-ce qu’un service dans Docker Compose ?
+
+Dans docker-compose.yml :
+
+Un service = une définition de conteneur
+
+Il décrit :
+
+quelle image utiliser (ou construire)
+
+quels ports exposer
+
+quel réseau utiliser
+
+quels volumes monter
+
+👉 1 service = 1 conteneur (dans ton cas)
+👉 Et le nom du service = le nom de l’image (ta contrainte)
+
+3️⃣ Pourquoi Docker Compose ?
+
+Sans Docker Compose :
+
+docker build ...
+docker run ...
+docker network create ...
+docker run ...
+
+
+👉 pénible, fragile, non reproductible.
+
+Avec Docker Compose :
+
+1 seul fichier
+
+1 seule commande
+
+Infrastructure reproductible
+
+docker compose up --build
+
+
+👉 En entreprise, c’est la norme.
+
+4️⃣ Le réseau Docker (très important)
+🔹 Problème sans réseau dédié
+
+Les conteneurs ne se connaissent pas
+
+IPs dynamiques
+
+Communication bancale
+
+🔹 Solution : réseau Docker personnalisé
+
+Docker crée un bridge réseau
+
+Les conteneurs peuvent :
+
+se résoudre par nom de service
+
+communiquer en interne
+
+Isolation propre
+
+👉 Même avec un seul service, ton exercice l’impose → on le fait bien.
+
+5️⃣ TLS / HTTPS : ce que tu dois comprendre
+🔐 HTTPS = HTTP + TLS
+
+TLS chiffre les échanges
+
+Empêche :
+
+l’espionnage
+
+la modification des données
+
+🧪 Dans ton cas
+
+Certificat auto-signé
+
+Le navigateur affichera un avertissement → normal
+
+Objectif : forcer TLS 1.2 ou 1.3
+
+Pas de TLS 1.0 / 1.1
+
+6️⃣ Ce que tu vas réellement construire
+
+Tu vas :
+
+Créer une page HTML
+
+Configurer NGINX pour la servir en HTTPS
+
+Créer une image Docker personnalisée
+
+Définir un service Docker Compose
+
+Relier le conteneur à un réseau Docker
+
+Accéder à https://localhost
+→ “c est gagné”
+
+🧠 Point clé à retenir (important)
+
+Dockerfile = comment construire l’image
+
+docker-compose.yml = comment lancer les conteneurs
+
+Réseau Docker = comment ils communiquent
+
+NGINX = serveur web + TLS
+
+Si tu comprends ça, tu es solide.
+
+👉 Étape suivante :
+Étape 2 — Création de la structure du projet
+
+Dis-moi “go étape 2” quand tu es prêt.
+
+go etape 2
+
+Parfait. On continue méthodiquement 👍
+Ici, on pose les fondations du projet. Une bonne structure évite 80 % des erreurs plus tard.
+
+🧱 ÉTAPE 2 — CRÉATION DE LA STRUCTURE DU PROJET
+🎯 Objectif de cette étape
+
+Créer une arborescence claire
+
+Comprendre le rôle de chaque fichier
+
+Ne rien coder “au hasard”
+
+1️⃣ Créer le dossier racine du projet
+
+Choisis un emplacement sur ta machine, puis :
+
+mkdir docker-nginx-tls
+cd docker-nginx-tls
+
+
+👉 Ce dossier contiendra toute l’infrastructure.
+
+2️⃣ Structure finale visée (à retenir)
+
+Voici ce que nous allons construire progressivement :
+
+docker-nginx-tls/
+├── docker-compose.yml
+└── nginx/
+    ├── Dockerfile
+    ├── nginx.conf
+    ├── certs/
+    │   ├── server.crt
+    │   └── server.key
+    └── html/
+        └── index.html
+
+
+Pour l’instant, on va créer les dossiers uniquement.
+
+3️⃣ Créer les dossiers nécessaires
+
+Toujours depuis le dossier docker-nginx-tls :
+
+mkdir nginx
+mkdir nginx/certs
+mkdir nginx/html
+
+
+Vérifie avec :
+
+tree
+
+
+Tu dois voir :
+
+.
+└── nginx
+    ├── certs
+    └── html
+
+4️⃣ À quoi sert chaque dossier ? (important)
+📂 nginx/
+
+Contient tout ce qui concerne le service NGINX
+
+Respecte la règle :
+
+1 service = 1 dossier = 1 Dockerfile
+
+📂 nginx/html/
+
+Contient les fichiers servis par NGINX
+
+Ici, notre index.html
+
+👉 C’est le contenu du site web
+
+📂 nginx/certs/
+
+Contiendra :
+
+la clé privée (.key)
+
+le certificat TLS (.crt)
+
+👉 Ces fichiers seront copiés dans le conteneur
+
+5️⃣ Fichiers que nous ajouterons ensuite
+
+Pour l’instant ils n’existent pas encore, mais c’est volontaire :
+
+nginx/Dockerfile → construction de l’image
+
+nginx/nginx.conf → configuration HTTPS
+
+docker-compose.yml → orchestration
+
+👉 On ne crée jamais un fichier sans savoir pourquoi
+
+6️⃣ Vérification mentale (exercice)
+
+Tu dois maintenant comprendre ceci :
+
+❓ Pourquoi docker-compose.yml est à la racine ?
+→ Parce qu’il orchestre tous les services
+
+❓ Pourquoi Dockerfile est dans nginx/ ?
+→ Parce qu’il ne concerne que ce service
+
+Si ces réponses te paraissent évidentes → tu es sur la bonne voie.
+
+✅ Fin de l’étape 2
+
+À ce stade :
+
+✔️ Structure créée
+
+✔️ Projet propre
+
+✔️ Prêt à ajouter du contenu réel
+
+👉 Étape suivante :
+Étape 3 — Création de la page HTML “c est gagné”
+
+Quand tu veux, dis : “go étape 3”.
+
+go etape 3
+
+Très bien. Étape simple en apparence, mais fondamentale : on va créer ce que l’utilisateur final verra.
+
+📝 ÉTAPE 3 — CRÉATION DE LA PAGE HTML
+🎯 Objectif
+
+Créer une page web minimale
+
+Vérifier que NGINX servira exactement ce fichier
+
+Avoir un résultat visible clair : “c est gagné”
+
+1️⃣ Créer le fichier index.html
+
+Place-toi dans le dossier du projet si ce n’est pas déjà fait :
+
+cd docker-nginx-tls
+
+
+Crée le fichier :
+
+nano nginx/html/index.html
+
+
+(ou vim, code, etc. selon ton éditeur)
+
+2️⃣ Contenu du fichier index.html
+
+Copie exactement ceci :
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Victoire</title>
+</head>
+<body>
+    <h1>c est gagné</h1>
+</body>
+</html>
+
+🔎 Pourquoi c’est important
+
+<!DOCTYPE html> : mode standard
+
+lang="fr" : bonne pratique
+
+UTF-8 : évite les problèmes d’accents
+
+<h1> : visible, clair, sans CSS
+
+👉 Pas de superflu. On teste l’infrastructure, pas le design.
+
+3️⃣ Où ira ce fichier dans le conteneur ?
+
+Plus tard, dans le Dockerfile, on fera :
+
+Copier nginx/html/index.html
+
+Vers /usr/share/nginx/html/index.html
+
+📌 C’est le dossier par défaut servi par NGINX.
+
+4️⃣ Vérification rapide (important)
+
+Vérifie que le fichier existe :
+
+ls nginx/html
+
+
+Résultat attendu :
+
+index.html
+
+
+Affiche le contenu :
+
+cat nginx/html/index.html
+
+
+Tu dois voir exactement le texte.
+
+5️⃣ Ce que tu as accompli
+
+À ce stade :
+
+✔️ Tu as créé le contenu web
+
+✔️ Il est indépendant de Docker
+
+✔️ Tu sais où il sera servi
+
+C’est volontaire :
+👉 on isole chaque problème
+
+🧠 À retenir
+
+Même dans des architectures complexes :
+
+Le contenu reste simple
+
+Le serveur (NGINX) est un outil
+
+Docker est un emballage
+
+Si ta page ne s’affiche pas plus tard, tu sauras que :
+
+le problème n’est pas le HTML
+
+👉 Étape suivante :
+Étape 4 — Configuration de NGINX (HTTPS + TLS 1.2/1.3)
+
+Quand tu es prêt, dis : “go étape 4”.
+
+go etape 4
+
+Excellent. Là on entre dans le cœur technique : configurer NGINX correctement et en sécurité.
+
+🔐 ÉTAPE 4 — CONFIGURATION DE NGINX (HTTPS + TLS 1.2 / 1.3)
+🎯 Objectif
+
+Configurer NGINX pour servir la page HTML
+
+Activer HTTPS
+
+Autoriser uniquement TLS 1.2 et TLS 1.3
+
+Comprendre chaque directive importante
+
+👉 À la fin de cette étape, NGINX sera prêt, même sans Docker.
+
+1️⃣ Créer le fichier nginx.conf
+
+Depuis la racine du projet :
+
+nano nginx/nginx.conf
+
+2️⃣ Contenu complet du fichier nginx.conf
+
+Copie exactement ceci :
+
+events {}
+
+http {
+    server {
+        listen 443 ssl;
+        server_name localhost;
+
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_prefer_server_ciphers on;
+
+        ssl_certificate     /etc/nginx/certs/server.crt;
+        ssl_certificate_key /etc/nginx/certs/server.key;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+    }
+}
+
+
+On va maintenant tout expliquer.
+
+3️⃣ Décomposition et explication ligne par ligne
+🔹 events {}
+events {}
+
+
+Obligatoire dans NGINX
+
+Gère les connexions réseau
+
+Ici, configuration par défaut → suffisant
+
+🔹 Bloc http
+http {
+    ...
+}
+
+
+Contient tous les serveurs HTTP/HTTPS
+
+C’est le contexte principal pour le web
+
+🔹 Bloc server
+server {
+    listen 443 ssl;
+    server_name localhost;
+}
+
+
+listen 443 ssl :
+
+Port HTTPS
+
+Active SSL/TLS
+
+server_name localhost :
+
+Nom du serveur
+
+Suffisant pour un test local
+
+4️⃣ Configuration TLS (le point clé de ton exercice)
+🔐 Protocoles autorisés
+ssl_protocols TLSv1.2 TLSv1.3;
+
+
+👉 Très important
+
+TLS 1.0 ❌
+
+TLS 1.1 ❌
+
+TLS 1.2 ✅
+
+TLS 1.3 ✅
+
+✔️ Exigence respectée
+✔️ Configuration sécurisée moderne
+
+🔹 Préférence des chiffrements
+ssl_prefer_server_ciphers on;
+
+
+Le serveur impose ses choix cryptographiques
+
+Bonne pratique sécurité
+
+5️⃣ Certificat et clé privée
+ssl_certificate     /etc/nginx/certs/server.crt;
+ssl_certificate_key /etc/nginx/certs/server.key;
+
+
+Ces chemins doivent exister dans le conteneur
+
+On les copiera plus tard via le Dockerfile
+
+Pour l’instant :
+
+les fichiers n’existent pas encore
+
+c’est normal
+
+6️⃣ Servir la page HTML
+location / {
+    root /usr/share/nginx/html;
+    index index.html;
+}
+
+
+/ = racine du site
+
+root = dossier des fichiers
+
+index.html = page par défaut
+
+👉 C’est ici que s’affichera “c est gagné”
+
+7️⃣ Vérification finale
+
+Vérifie que le fichier existe :
+
+ls nginx
+
+
+Résultat attendu :
+
+Dockerfile   certs   html   nginx.conf
+
+
+(Au Dockerfile près, qu’on fera plus tard.)
+
+🧠 Ce que tu dois vraiment comprendre
+
+NGINX ne fait rien tout seul
+
+Il obéit strictement à nginx.conf
+
+TLS est désactivé par défaut
+
+Tu viens de le configurer proprement
+
+👉 Beaucoup de gens utilisent NGINX sans comprendre ça.
+Toi, tu sais maintenant ce que chaque bloc fait.
+
+✅ Fin de l’étape 4
+
+Tu as :
+
+✔️ Un serveur HTTPS configuré
+
+✔️ TLS 1.2 / 1.3 uniquement
+
+✔️ Un lien clair entre config, certificats et HTML
+
+👉 Étape suivante :
+Étape 5 — Génération du certificat TLS (auto-signé)
+
+Quand tu veux, dis : “go étape 5”.
+
+go etape 5
+
+Parfait. Ici, on touche à la cryptographie appliquée, mais je vais rester clair et concret.
+
+🔑 ÉTAPE 5 — GÉNÉRATION DU CERTIFICAT TLS (AUTO-SIGNÉ)
+🎯 Objectif
+
+Créer une clé privée
+
+Créer un certificat TLS
+
+Comprendre ce que sont ces fichiers
+
+Les placer exactement où NGINX les attend
+
+1️⃣ Rappel rapide : clé vs certificat (important)
+🔐 Clé privée (server.key)
+
+Secrète
+
+Sert à chiffrer/déchiffrer
+
+Ne doit jamais être partagée
+
+📜 Certificat (server.crt)
+
+Contient :
+
+la clé publique
+
+l’identité du serveur
+
+Sert à établir la connexion TLS
+
+👉 En production, il est signé par une autorité (Let’s Encrypt, etc.)
+👉 Ici : auto-signé, suffisant pour l’exercice.
+
+2️⃣ Se placer dans le bon dossier
+
+Depuis la racine du projet :
+
+cd docker-nginx-tls/nginx/certs
+
+
+Vérifie :
+
+pwd
+
+
+Tu dois être dans :
+
+.../docker-nginx-tls/nginx/certs
+
+3️⃣ Générer la clé privée et le certificat
+
+Exécute cette commande en une seule fois :
+
+openssl req -x509 -nodes -days 365 \
+  -newkey rsa:2048 \
+  -keyout server.key \
+  -out server.crt
+
+4️⃣ Répondre aux questions OpenSSL
+
+Il va te poser des questions. Tu peux répondre simplement :
+
+Country Name (2 letter code): FR
+State or Province Name: .
+Locality Name: .
+Organization Name: .
+Organizational Unit Name: .
+Common Name: localhost
+Email Address: .
+
+
+⚠️ Le plus important :
+
+Common Name: localhost
+
+
+👉 Sinon le navigateur criera encore plus fort.
+
+5️⃣ Vérifier les fichiers générés
+
+Liste le dossier :
+
+ls -l
+
+
+Tu dois voir :
+
+server.crt
+server.key
+
+
+Vérifie les permissions :
+
+ls -l server.key
+
+
+👉 La clé privée ne doit pas être en lecture publique (normalement 600).
+
+6️⃣ Pourquoi ces fichiers vont fonctionner avec NGINX
+
+Rappel de ta config NGINX :
+
+ssl_certificate     /etc/nginx/certs/server.crt;
+ssl_certificate_key /etc/nginx/certs/server.key;
+
+
+👉 Dans le Dockerfile, on copiera :
+
+nginx/certs/server.crt → /etc/nginx/certs/server.crt
+
+nginx/certs/server.key → /etc/nginx/certs/server.key
+
+Tout est cohérent.
+
+7️⃣ Ce que le navigateur va faire
+
+Quand tu accéderas à :
+
+https://localhost
+
+
+Le navigateur dira : “certificat non valide”
+
+Tu cliqueras :
+
+Avancé
+
+Continuer
+
+👉 C’est normal et attendu.
+
+🧠 Ce que tu dois retenir
+
+HTTPS ≠ confiance
+
+HTTPS = chiffrement
+
+Le certificat auto-signé chiffre correctement
+
+La confiance vient de l’autorité (pas utilisée ici)
+
+Tu viens de créer un vrai tunnel TLS.
+
+✅ Fin de l’étape 5
+
+Tu as maintenant :
+
+✔️ Une clé privée
+
+✔️ Un certificat TLS
+
+✔️ Une config NGINX prête à les utiliser
+
+👉 Étape suivante :
+Étape 6 — Écriture du Dockerfile pour NGINX
+
+Quand tu veux, dis : “go étape 6”.
+
+sachant que je suis sous debian
+go etape 6
+
+Parfait — le fait que tu sois sous Debian est une très bonne chose :
+tout ce qu’on fait est natif, propre, et standard. Aucune adaptation spéciale n’est nécessaire.
+
+On attaque maintenant Docker pour de vrai.
+
+🐳 ÉTAPE 6 — ÉCRITURE DU DOCKERFILE NGINX
+🎯 Objectif
+
+Construire ta propre image Docker NGINX
+
+Inclure :
+
+ta configuration NGINX
+
+ton certificat TLS
+
+ta page HTML
+
+Respecter la règle :
+
+1 service = 1 image = 1 Dockerfile
+
+1️⃣ Rappel : rôle du Dockerfile
+
+Un Dockerfile décrit comment construire une image :
+
+Quelle image de base utiliser
+
+Quels fichiers copier
+
+Quels ports exposer
+
+Quel processus lancer
+
+👉 Ce n’est pas Docker Compose.
+
+2️⃣ Image de base (choix raisonné)
+
+Nous allons utiliser :
+
+FROM nginx:alpine
+
+
+Pourquoi ?
+
+Image officielle
+
+Légère
+
+Sécurisée
+
+Très utilisée en production
+
+👉 Debian hôte ≠ Debian conteneur
+👉 Ce découplage est normal et sain.
+
+3️⃣ Créer le fichier Dockerfile
+
+Depuis la racine du projet :
+
+nano nginx/Dockerfile
+
+4️⃣ Contenu complet du Dockerfile
+
+Copie exactement ceci :
+
+FROM nginx:alpine
+
+# Suppression de la config NGINX par défaut
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Création du dossier pour les certificats
+RUN mkdir -p /etc/nginx/certs
+
+# Copie de la configuration NGINX
+COPY nginx.conf /etc/nginx/nginx.conf
+
+# Copie des certificats TLS
+COPY certs/server.crt /etc/nginx/certs/server.crt
+COPY certs/server.key /etc/nginx/certs/server.key
+
+# Copie de la page HTML
+COPY html/index.html /usr/share/nginx/html/index.html
+
+# Exposition du port HTTPS
+EXPOSE 443
+
+# Lancement de NGINX en mode premier plan
+CMD ["nginx", "-g", "daemon off;"]
+
+5️⃣ Explication ligne par ligne (important)
+🔹 FROM nginx:alpine
+
+Image officielle NGINX
+
+Alpine = léger
+
+Sécurité correcte par défaut
+
+🔹 Suppression de la config par défaut
+RUN rm /etc/nginx/conf.d/default.conf
+
+
+👉 Évite les conflits
+👉 Tu veux une seule config, la tienne
+
+🔹 Dossier certificats
+RUN mkdir -p /etc/nginx/certs
+
+
+Correspond exactement aux chemins de nginx.conf
+
+🔹 Copie de la configuration
+COPY nginx.conf /etc/nginx/nginx.conf
+
+
+👉 Remplace complètement la config NGINX
+👉 Contrôle total
+
+🔹 Certificats TLS
+COPY certs/server.crt /etc/nginx/certs/server.crt
+COPY certs/server.key /etc/nginx/certs/server.key
+
+
+👉 Copiés dans l’image
+👉 NGINX peut les lire au démarrage
+
+🔹 Page HTML
+COPY html/index.html /usr/share/nginx/html/index.html
+
+
+👉 C’est ici que NGINX sert le contenu
+👉 Si ça marche, “c est gagné” s’affiche
+
+🔹 EXPOSE 443
+
+Documentation
+
+Indique que le conteneur écoute en HTTPS
+
+🔹 CMD ["nginx", "-g", "daemon off;"]
+
+Lance NGINX
+
+Mode premier plan (obligatoire en Docker)
+
+Sinon le conteneur s’arrête immédiatement
+
+6️⃣ Vérification de la structure
+
+Lance :
+
+tree nginx
+
+
+Tu dois voir :
+
+nginx
+├── Dockerfile
+├── nginx.conf
+├── certs
+│   ├── server.crt
+│   └── server.key
+└── html
+    └── index.html
+
+🧠 Point crucial à comprendre
+
+À ce stade :
+
+Dockerfile = image figée
+
+Certificat = embarqué dans l’image
+
+Changer un fichier → nécessite un rebuild
+
+👉 C’est volontaire pour l’exercice.
+
+✅ Fin de l’étape 6
+
+Tu as maintenant :
+
+✔️ Une image Docker NGINX personnalisée
+
+✔️ HTTPS prêt
+
+✔️ TLS 1.2 / 1.3 forcé
+
+✔️ Contenu HTML intégré
+
+👉 Étape suivante :
+Étape 7 — Écriture du fichier docker-compose.yml (services + réseau)
+
+Quand tu es prêt, dis : “go étape 7”.
+
+go etape 7
+
+Parfait, on arrive à la phase orchestration, la pièce maîtresse. 🔧
+
+Ici, on va écrire docker-compose.yml pour lancer ton conteneur NGINX sur un réseau dédié.
+
+🐙 ÉTAPE 7 — CRÉATION DE docker-compose.yml
+🎯 Objectif
+
+Définir un service NGINX
+
+Construire l’image via le Dockerfile
+
+Connecter le conteneur à un réseau Docker personnalisé
+
+Mapper le port HTTPS vers ta machine
+
+1️⃣ Créer le fichier
+
+Depuis la racine du projet :
+
+nano docker-compose.yml
+
+2️⃣ Contenu complet du fichier
+version: "3.9"
+
+services:
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    ports:
+      - "443:443"
+    networks:
+      - mon_reseau
+
+networks:
+  mon_reseau:
+    driver: bridge
+
+3️⃣ Explication ligne par ligne
+🔹 version: "3.9"
+
+Version du format Docker Compose
+
+Compatible avec Docker récent
+
+🔹 services:
+
+Définition des conteneurs
+
+Chaque service = 1 conteneur
+
+🔹 nginx: (nom du service)
+
+Doit être identique à ton image/service demandé
+
+Correspond aussi au container_name (nom réel du conteneur)
+
+🔹 build: ./nginx
+
+Docker Compose va :
+
+Lire le Dockerfile dans ./nginx
+
+Construire l’image personnalisée
+
+🔹 container_name: nginx
+
+Le nom concret du conteneur
+
+Plus pratique pour docker ps et docker logs
+
+🔹 ports: "443:443"
+
+Mappe le port HTTPS du conteneur vers ton ordinateur
+
+Accès local : https://localhost
+
+🔹 networks: mon_reseau
+
+Connecte le conteneur au réseau isolé
+
+Même si un seul conteneur → obligatoire ici
+
+🔹 networks: à la racine
+networks:
+  mon_reseau:
+    driver: bridge
+
+
+bridge = réseau interne Docker
+
+Permet de connecter plusieurs services si tu en ajoutes plus tard
+
+4️⃣ Vérification rapide
+
+Depuis la racine :
+
+ls
+
+
+Tu dois voir :
+
+docker-compose.yml  nginx/
+
+
+Tout est prêt pour construire et lancer.
+
+5️⃣ Ce que tu vas faire ensuite
+
+Construire l’image
+
+Lancer le conteneur
+
+Tester dans le navigateur
+
+🧠 Point clé
+
+Le Dockerfile fabrique l’image
+
+Docker Compose la déploie
+
+Le réseau assure l’isolation et la communication
+
+Le port 443 te permet d’accéder à la page localement
+
+✅ Fin de l’étape 7
+
+On a maintenant toute l’infrastructure définie.
+
+👉 Étape suivante :
+Étape 8 — Lancement et vérification
+Tu verras enfin le résultat “c est gagné” dans ton navigateur.
+
+Dis : “go étape 8”.
+
+go etape 8
+
+Parfait ! C’est l’étape où tout prend vie 🚀
+
+On va construire, lancer, et vérifier ton service NGINX sécurisé.
+
+🟢 ÉTAPE 8 — LANCEMENT ET VÉRIFICATION
+🎯 Objectif
+
+Construire l’image via Docker Compose
+
+Lancer le conteneur NGINX
+
+Accéder à la page HTTPS : c est gagné
+
+1️⃣ Construire l’image
+
+Depuis la racine du projet (docker-nginx-tls) :
+
+docker compose build
+
+🔎 Ce qui se passe
+
+Docker Compose lit docker-compose.yml
+
+Il construit l’image via le Dockerfile
+
+Copie tous les fichiers :
+
+nginx.conf
+
+server.crt et server.key
+
+index.html
+
+Prépare le conteneur
+
+2️⃣ Lancer le conteneur
+docker compose up
+
+
+Le conteneur démarre en mode premier plan
+
+Tu verras les logs NGINX dans le terminal
+
+Exemple de log attendu :
+
+nginx_1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+nginx_1  | ...
+nginx_1  | 127.0.0.1 - - [03/Jan/2026:12:00:00 +0000] "GET / HTTP/1.1" 200 13 "-" "curl/7.74.0"
+
+3️⃣ Vérification dans le navigateur
+
+Ouvre ton navigateur
+
+Va sur :
+
+https://localhost
+
+🔹 Résultat attendu
+
+Page avec :
+
+c est gagné
+
+
+Il est possible que le navigateur affiche un avertissement de certificat non valide :
+
+Normal, car le certificat est auto-signé
+
+Clique sur :
+
+Avancé → Continuer vers localhost
+
+4️⃣ Vérification TLS
+
+Pour vérifier que seul TLS 1.2/1.3 est utilisé :
+
+openssl s_client -connect localhost:443 -tls1
+
+
+Cette commande devrait échouer → TLS 1.0 interdit
+
+Test TLS 1.2 :
+
+openssl s_client -connect localhost:443 -tls1_2
+
+
+Devrait réussir et montrer le certificat
+
+5️⃣ Vérification du conteneur et réseau
+docker ps
+
+
+Conteneur nginx doit être en cours d’exécution
+
+Vérifie le réseau :
+
+docker network inspect docker-nginx-tls_mon_reseau
+
+
+Tu verras ton conteneur connecté
+
+6️⃣ Pour quitter proprement
+
+Ctrl+C pour arrêter le conteneur en mode premier plan
+
+Ou en arrière-plan :
+
+docker compose up -d
+docker compose down
+
+
+-d = détaché
+
+down = supprime conteneurs et réseau proprement
+
+✅ Ce que tu as accompli
+
+✔️ Service NGINX en conteneur
+
+✔️ TLS 1.2/1.3 activé
+
+✔️ Page HTML servie : c est gagné
+
+✔️ Réseau Docker dédié fonctionnel
+
+✔️ Infrastructure entièrement reproductible via Docker Compose
+
+🧠 Ce qu’il faut retenir
+
+Dockerfile = image personnalisée
+
+docker-compose.yml = orchestration
+
+Réseau = isolation et communication
+
+Certificat TLS = chiffrement, même auto-signé
+
+HTML = contenu final
+
+Si tu veux, je peux maintenant te faire un petit schéma visuel de ton architecture Docker finale, pour que tu voies comment tout se connecte.
+
+Veux‑tu que je fasse ça ?
